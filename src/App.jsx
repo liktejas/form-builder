@@ -117,23 +117,39 @@ const DragDropExample = () => {
           )}
 
           {droppedItems.map((item, index) => (
-            <div
+            <DroppedItem
               key={item.id}
-              draggable
-              onDragStart={(e) => handleDragStart(e, item, index, true)}
-              onDragEnd={handleDragEnd}
-              onDragOver={(e) => handleItemDragOver(e, index)}
-              className={`p-3 mb-2 bg-green-100 border border-green-300 rounded-lg cursor-grab ${
-                draggingIndex === index && draggingFromDropped ? "opacity-60" : ""
-              }`}
-            >
-              {item.name}
-            </div>
+              unique={index.id}
+              index={index}
+              draggingFromDropped={draggingFromDropped}
+              dragIndex={draggingIndex}
+              dragStart={(e) => handleDragStart(e, item, index, true)}
+              dragEnd={handleDragEnd}
+              dragOver={(e) => handleItemDragOver(e, index)}
+              name={item?.name}
+            />
           ))}
         </div>
       </div>
     </div>
   );
 };
+
+const DroppedItem = ({unique, draggingFromDropped, index, dragIndex, dragStart, dragEnd, dragOver, name}) => {
+  return (
+    <div
+      key={unique}
+      draggable
+      onDragStart={dragStart}
+      onDragEnd={dragEnd}
+      onDragOver={dragOver}
+      className={`p-3 mb-2 bg-green-100 border border-green-300 rounded-lg cursor-grab ${
+        dragIndex === index && draggingFromDropped ? "opacity-60" : ""
+      }`}
+    >
+      {name}
+    </div>
+  );
+}
 
 export default DragDropExample;
