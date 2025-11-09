@@ -1,10 +1,13 @@
 import React, { useState } from "react";
+import { XMarkIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 
 const DragDropExample = () => {
   const [availableItems] = useState([
-    { id: "a1", name: "Element A" },
-    { id: "b2", name: "Element B" },
-    { id: "c3", name: "Element C" },
+    { id: "text", name: "Text" },
+    { id: "dropdown", name: "Dropdown" },
+    { id: "checkbox", name: "Checkbox" },
+    { id: "date", name: "Date" },
+    { id: "file", name: "File" },
   ]);
 
   const [droppedItems, setDroppedItems] = useState([]);
@@ -120,12 +123,15 @@ const DragDropExample = () => {
             <DroppedItem
               key={item.id}
               unique={index.id}
+              id={item?.id}
               index={index}
               draggingFromDropped={draggingFromDropped}
               dragIndex={draggingIndex}
               dragStart={(e) => handleDragStart(e, item, index, true)}
               dragEnd={handleDragEnd}
               dragOver={(e) => handleItemDragOver(e, index)}
+              droppedItems={droppedItems}
+              setDroppedItems={setDroppedItems}
               name={item?.name}
             />
           ))}
@@ -135,7 +141,16 @@ const DragDropExample = () => {
   );
 };
 
-const DroppedItem = ({unique, draggingFromDropped, index, dragIndex, dragStart, dragEnd, dragOver, name}) => {
+const DroppedItem = ({unique, id, draggingFromDropped, index, dragIndex, dragStart, dragEnd, dragOver, name, droppedItems, setDroppedItems}) => {
+
+  const [isOpen, setIsOpen] = useState(false)
+
+  const handleRemove = (id) => {
+    console.log(id)
+    const filteredItems = droppedItems.filter((item) => item.id !== id)
+    setDroppedItems(filteredItems)
+  }
+
   return (
     <div
       key={unique}
@@ -147,7 +162,14 @@ const DroppedItem = ({unique, draggingFromDropped, index, dragIndex, dragStart, 
         dragIndex === index && draggingFromDropped ? "opacity-60" : ""
       }`}
     >
-      {name}
+      <div className="flex justify-between">
+        <div>{name}</div>
+        <div className="flex gap-3">
+          <button onClick={() => setIsOpen(!isOpen)} className="cursor-pointer"><ChevronDownIcon className="h-6 w-6 text-gray-500" /></button>
+          <button onClick={() => handleRemove(id)} className="cursor-pointer"><XMarkIcon className="h-6 w-6 text-gray-500" /></button>
+        </div>
+      </div>
+      {isOpen && <div>defefef</div>}
     </div>
   );
 }

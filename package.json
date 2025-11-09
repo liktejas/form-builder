@@ -11,10 +11,10 @@
     "styles": "npx @tailwindcss/cli -i ./src/index.css -o ./src/output.css --watch"
   },
   "dependencies": {
+    "@heroicons/react": "^2.2.0",
     "@tailwindcss/cli": "^4.1.16",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-sortablejs": "^6.1.4",
     "tailwindcss": "^4.1.16"
   },
   "devDependencies": {
