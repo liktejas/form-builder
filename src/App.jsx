@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { XMarkIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import React, { useState, useCallback, useEffect } from "react";
+import { XMarkIcon, ChevronDownIcon, ArrowUturnLeftIcon, ArrowUturnRightIcon } from "@heroicons/react/24/outline";
 
 const DragDropExample = () => {
   const [availableItems] = useState([
@@ -12,12 +12,44 @@ const DragDropExample = () => {
 
   const [droppedItems, setDroppedItems] = useState([]);
 
+  // Undo/Redo state
+  const [history, setHistory] = useState([[]]); // Array of states
+  const [currentIndex, setCurrentIndex] = useState(0); // Current position in history
+
   // Track drag state for reordering
   const [draggingIndex, setDraggingIndex] = useState(null);
   const [draggingFromDropped, setDraggingFromDropped] = useState(false);
 
   const generateUniqueId = (baseId) =>
     `${baseId}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
+  useEffect(() => {
+    // Don't add to history if this is the initial render or we're time traveling
+    if (history[currentIndex] === droppedItems) return;
+    
+    const newHistory = history.slice(0, currentIndex + 1);
+    newHistory.push(droppedItems);
+    setHistory(newHistory);
+    setCurrentIndex(newHistory.length - 1);
+  }, [droppedItems]);
+
+  // Undo function
+  const undo = useCallback(() => {
+    if (currentIndex > 0) {
+      const newIndex = currentIndex - 1;
+      setCurrentIndex(newIndex);
+      setDroppedItems(history[newIndex]);
+    }
+  }, [currentIndex, history]);
+
+  // Redo function
+  const redo = useCallback(() => {
+    if (currentIndex < history.length - 1) {
+      const newIndex = currentIndex + 1;
+      setCurrentIndex(newIndex);
+      setDroppedItems(history[newIndex]);
+    }
+  }, [currentIndex, history]);
 
   // dragging from available items or dropped items
   const handleDragStart = (e, item, idx = null, fromDropped = false) => {
@@ -83,6 +115,11 @@ const DragDropExample = () => {
     }
   };
 
+  // Remove item handler that will be tracked in history
+  const handleRemoveItem = (id) => {
+    setDroppedItems(prev => prev.filter(item => item.id !== id));
+  };
+
   // Allow dropping into empty space of the drop zone by handling dragOver and drop on zone
   return (
     <div className="flex gap-8 p-8 min-h-screen bg-gray-100 text-gray-800">
@@ -106,7 +143,37 @@ const DragDropExample = () => {
 
       {/* Right Section - drop zone */}
       <div className="w-1/2 bg-white rounded-2xl shadow p-4">
-        <h2 className="text-lg font-semibold mb-4">Dropped Elements</h2>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-lg font-semibold">Dropped Elements</h2>
+          
+          {/* Undo/Redo Controls */}
+          <div className="flex gap-2">
+            <button
+              onClick={undo}
+              disabled={currentIndex === 0}
+              className={`p-2 rounded-lg ${
+                currentIndex === 0 
+                  ? "bg-gray-200 text-gray-400 cursor-not-allowed" 
+                  : "bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer"
+              }`}
+              title="Undo (Ctrl+Z)"
+            >
+              <ArrowUturnLeftIcon className="h-5 w-5" />
+            </button>
+            <button
+              onClick={redo}
+              disabled={currentIndex === history.length - 1}
+              className={`p-2 rounded-lg ${
+                currentIndex === history.length - 1
+                  ? "bg-gray-200 text-gray-400 cursor-not-allowed" 
+                  : "bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer"
+              }`}
+              title="Redo (Ctrl+Y or Ctrl+Shift+Z)"
+            >
+              <ArrowUturnRightIcon className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
 
         <div
           onDragOver={handleDropZoneDragOver}
@@ -130,6 +197,7 @@ const DragDropExample = () => {
               dragStart={(e) => handleDragStart(e, item, index, true)}
               dragEnd={handleDragEnd}
               dragOver={(e) => handleItemDragOver(e, index)}
+              onRemove={handleRemoveItem}
               droppedItems={droppedItems}
               setDroppedItems={setDroppedItems}
               name={item?.name}
@@ -145,15 +213,18 @@ const DroppedItem = ({unique, id, draggingFromDropped, index, dragIndex, dragSta
 
   const [isOpen, setIsOpen] = useState(false)
 
-  const handleRemove = (id) => {
-    console.log(id)
-    const filteredItems = droppedItems.filter((item) => item.id !== id)
-    setDroppedItems(filteredItems)
-  }
+  // const handleRemove = (id) => {
+  //   console.log(id)
+  //   const filteredItems = droppedItems.filter((item) => item.id !== id)
+  //   setDroppedItems(filteredItems)
+  // }
+
+  const handleRemove = () => {
+    onRemove(id);
+  };
 
   return (
     <div
-      key={unique}
       draggable
       onDragStart={dragStart}
       onDragEnd={dragEnd}
@@ -166,10 +237,14 @@ const DroppedItem = ({unique, id, draggingFromDropped, index, dragIndex, dragSta
         <div>{name}</div>
         <div className="flex gap-3">
           <button onClick={() => setIsOpen(!isOpen)} className="cursor-pointer"><ChevronDownIcon className="h-6 w-6 text-gray-500" /></button>
-          <button onClick={() => handleRemove(id)} className="cursor-pointer"><XMarkIcon className="h-6 w-6 text-gray-500" /></button>
+          <button onClick={handleRemove} className="cursor-pointer"><XMarkIcon className="h-6 w-6 text-gray-500" /></button>
         </div>
       </div>
-      {isOpen && <div>defefef</div>}
+      {isOpen && (
+        <div className="mt-2 p-2 bg-green-50 rounded border border-green-200">
+          Configurable options for {name} would go here
+        </div>
+      )}
     </div>
   );
 }
