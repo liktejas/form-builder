@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
   XMarkIcon,
+  ChevronUpIcon,
   ChevronDownIcon,
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
@@ -204,9 +205,9 @@ const DragDropExample = () => {
         </div>
 
         {/* JSON OUTPUT */}
-        <pre className="mt-6 bg-gray-900 text-white p-4 rounded-lg text-sm">
+        {/* <pre className="mt-6 bg-gray-900 text-white p-4 rounded-lg text-sm">
 {JSON.stringify(droppedItems, null, 2)}
-        </pre>
+        </pre> */}
       </div>
     </div>
   );
@@ -244,7 +245,8 @@ const DroppedItem = ({
 
         <div className="flex gap-3">
           <button onClick={() => setIsOpen(!isOpen)}>
-            <ChevronDownIcon className="h-6 w-6 text-gray-500" />
+            {isOpen && <ChevronUpIcon className="h-6 w-6 text-gray-500" />}
+            {!isOpen && <ChevronDownIcon className="h-6 w-6 text-gray-500" />}
           </button>
 
           <button onClick={() => onRemove(item.id)}>
