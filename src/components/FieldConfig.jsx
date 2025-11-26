@@ -1,6 +1,7 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setItemsDropped } from "../features/forms";
+import { TrashIcon } from "@heroicons/react/24/outline";
 
 const FieldConfig = ({ item }) => {
   const dispatch = useDispatch();
@@ -48,7 +49,7 @@ const FieldConfig = ({ item }) => {
         </div>
       )}
 
-      {item.type === "dropdown" && <DropdownOptions item={item} />}
+      {(item.type === "dropdown" || item.type === 'checkbox') && <DropdownOptions item={item} />}
     </div>
   );
 };
@@ -69,8 +70,14 @@ const DropdownOptions = ({ item }) => {
   const addOption = () => {
     updateOptions([
       ...item.options,
-      { id: Math.random().toString(36).slice(2, 8), value: "" },
+      { id: Math.random().toString(36).slice(2, 8), value: "", label: "" },
     ]);
+  };
+
+  const updateOptionLabel = (optId, label) => {
+    updateOptions(
+      item.options.map((o) => (o.id === optId ? { ...o, label } : o))
+    );
   };
 
   const updateOptionValue = (optId, value) => {
@@ -87,24 +94,37 @@ const DropdownOptions = ({ item }) => {
     <div>
       <button
         onClick={addOption}
-        className="border bg-green-500 text-black px-2 py-1 rounded"
+        className="border bg-green-500 text-white px-2 py-1 rounded cursor-pointer"
       >
         Add Option
       </button>
 
       <div className="mt-2 space-y-2">
         {item.options.map((opt) => (
-          <div key={opt.id} className="flex gap-2 items-center">
-            <input
-              className="border p-1 rounded w-full"
-              value={opt.value}
-              onChange={(e) => updateOptionValue(opt.id, e.target.value)}
-            />
+          <div key={opt.id} className="flex justify-between gap-5 p-1.5 border rounded-sm">
+            <div>
+              <label>Option Label</label>
+              <input
+                className="border p-1 rounded w-full"
+                value={opt.label}
+                type="text"
+                onChange={(e) => updateOptionLabel(opt.id, e.target.value)}
+              />
+            </div>
+            <div>
+              <label>Option Value</label>
+              <input
+                className="border p-1 rounded w-full"
+                value={opt.value}
+                type="text"
+                onChange={(e) => updateOptionValue(opt.id, e.target.value)}
+              />
+            </div>
             <button
-              className="bg-red-500 text-white px-2 py-1 rounded"
+              className="bg-red-500 text-white px-2 py-1 rounded self-end"
               onClick={() => removeOption(opt.id)}
             >
-              X
+              <TrashIcon className="h-6 w-6 cursor-pointer" />
             </button>
           </div>
         ))}

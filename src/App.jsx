@@ -14,9 +14,11 @@ import {
   setCurrentIndex,
   setDraggingIndex,
   setDraggingFromDropped,
+  setPreview,
 } from "./features/forms";
 
 import FieldConfig from "./components/FieldConfig";
+import FormPreview from "./components/FormPreview";
 
 const DragDropExample = () => {
   const dispatch = useDispatch();
@@ -27,6 +29,7 @@ const DragDropExample = () => {
     currentIndex,
     draggingIndex,
     draggingFromDropped,
+    preview,
   } = useSelector((state) => state.forms);
 
   const generateUniqueId = (baseId) =>
@@ -140,7 +143,7 @@ const DragDropExample = () => {
   return (
     <div className="flex gap-8 p-8 min-h-screen bg-gray-100 text-gray-800">
       {/* Left: Available items */}
-      <div className="w-1/2 bg-white shadow rounded-2xl p-4">
+      <div className="w-1/2 bg-white shadow rounded-2xl p-4 self-start">
         <h2 className="text-lg font-semibold mb-4">Available Elements</h2>
 
         {availableItems.map((item) => (
@@ -158,56 +161,77 @@ const DragDropExample = () => {
 
       {/* Right: Drop zone */}
       <div className="w-1/2 bg-white shadow rounded-2xl p-4">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold">Dropped Elements</h2>
-
-          <div className="flex gap-2">
-            <button
-              onClick={undo}
-              disabled={currentIndex === 0}
-              className="p-2 bg-gray-200 rounded-lg"
-            >
-              <ArrowUturnLeftIcon className="h-5 w-5" />
-            </button>
-
-            <button
-              onClick={redo}
-              disabled={currentIndex === history.length - 1}
-              className="p-2 bg-gray-200 rounded-lg"
-            >
-              <ArrowUturnRightIcon className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-
-        <div
-          onDragOver={handleDropZoneDragOver}
-          onDrop={handleDrop}
-          className="min-h-[200px] p-3 border-2 border-dashed rounded-lg"
-        >
-          {droppedItems.length === 0 && (
-            <p className="text-center text-gray-500">Drop elements here</p>
-          )}
-
-          {droppedItems.map((item, index) => (
-            <DroppedItem
-              key={item.id}
-              item={item}
-              index={index}
-              dragIndex={draggingIndex}
-              draggingFromDropped={draggingFromDropped}
-              dragStart={(e) => handleDragStart(e, item, index, true)}
-              dragEnd={handleDragEnd}
-              dragOver={(e) => handleItemDragOver(e, index)}
-              onRemove={handleRemoveItem}
+        <div className="flex gap-2.5">
+          <label>Preview</label>
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              value={preview}
+              className="sr-only peer"
+              onChange={() => dispatch(setPreview(!preview))}
             />
-          ))}
+            <div className="w-9 h-5 bg-gray-200 hover:bg-gray-300 peer-focus:outline-0 peer-focus:ring-transparent rounded-full peer transition-all ease-in-out duration-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 hover:peer-checked:bg-indigo-700"></div>
+          </label>
         </div>
+
+        {!preview && (
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-semibold">Dropped Elements</h2>
+
+            <div className="flex gap-2">
+              <button
+                onClick={undo}
+                disabled={currentIndex === 0}
+                className="p-2 bg-gray-200 rounded-lg cursor-pointer"
+              >
+                <ArrowUturnLeftIcon className="h-5 w-5" />
+              </button>
+
+              <button
+                onClick={redo}
+                disabled={currentIndex === history.length - 1}
+                className="p-2 bg-gray-200 rounded-lg cursor-pointer"
+              >
+                <ArrowUturnRightIcon className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!preview && (
+          <div
+            onDragOver={handleDropZoneDragOver}
+            onDrop={handleDrop}
+            className="min-h-[200px] p-3 border-2 border-dashed rounded-lg"
+          >
+            {droppedItems.length === 0 && (
+              <p className="text-center text-gray-500">Drop elements here</p>
+            )}
+
+            {droppedItems.map((item, index) => (
+              <DroppedItem
+                key={item.id}
+                item={item}
+                index={index}
+                dragIndex={draggingIndex}
+                draggingFromDropped={draggingFromDropped}
+                dragStart={(e) => handleDragStart(e, item, index, true)}
+                dragEnd={handleDragEnd}
+                dragOver={(e) => handleItemDragOver(e, index)}
+                onRemove={handleRemoveItem}
+              />
+            ))}
+          </div>
+        )}
+        
+        {console.log(droppedItems)}
+
+        {preview && <FormPreview fields={droppedItems} />}
 
         {/* JSON OUTPUT */}
-        {/* <pre className="mt-6 bg-gray-900 text-white p-4 rounded-lg text-sm">
-{JSON.stringify(droppedItems, null, 2)}
-        </pre> */}
+        <pre className="mt-6 bg-gray-900 text-white p-4 rounded-lg text-sm">
+          {JSON.stringify(droppedItems, null, 2)}
+        </pre>
       </div>
     </div>
   );
@@ -236,21 +260,20 @@ const DroppedItem = ({
       onDragStart={dragStart}
       onDragEnd={dragEnd}
       onDragOver={dragOver}
-      className={`p-3 mb-3 bg-green-100 border border-green-300 rounded-lg ${
-        dragIndex === index && draggingFromDropped ? "opacity-60" : ""
-      }`}
+      className={`p-3 mb-3 bg-green-100 border border-green-300 rounded-lg ${dragIndex === index && draggingFromDropped ? "opacity-60" : ""
+        }`}
     >
       <div className="flex justify-between">
         <strong>{item.name}</strong>
 
         <div className="flex gap-3">
           <button onClick={() => setIsOpen(!isOpen)}>
-            {isOpen && <ChevronUpIcon className="h-6 w-6 text-gray-500" />}
-            {!isOpen && <ChevronDownIcon className="h-6 w-6 text-gray-500" />}
+            {isOpen && <ChevronUpIcon className="h-6 w-6 text-gray-500 cursor-pointer" />}
+            {!isOpen && <ChevronDownIcon className="h-6 w-6 text-gray-500 cursor-pointer" />}
           </button>
 
           <button onClick={() => onRemove(item.id)}>
-            <XMarkIcon className="h-6 w-6 text-gray-500" />
+            <XMarkIcon className="h-6 w-6 text-gray-500 cursor-pointer" />
           </button>
         </div>
       </div>
