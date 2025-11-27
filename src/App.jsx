@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   XMarkIcon,
   ChevronUpIcon,
   ChevronDownIcon,
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
+  ArrowDownTrayIcon,
+  ArrowUpTrayIcon,
 } from "@heroicons/react/24/outline";
 
 import { useSelector, useDispatch } from "react-redux";
@@ -20,7 +22,9 @@ import {
 import FieldConfig from "./components/FieldConfig";
 import FormPreview from "./components/FormPreview";
 
-const DragDropExample = () => {
+import { generateUniqueId } from './functions';
+
+const DragDrop = () => {
   const dispatch = useDispatch();
   const {
     availableItems,
@@ -32,12 +36,7 @@ const DragDropExample = () => {
     preview,
   } = useSelector((state) => state.forms);
 
-  const generateUniqueId = (baseId) =>
-    `${baseId}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-
-  /** --------------------
-   * Track history for undo/redo
-   ----------------------*/
+  // Undo Redo History.
   useEffect(() => {
     if (history[currentIndex] === droppedItems) return;
 
@@ -47,9 +46,7 @@ const DragDropExample = () => {
     dispatch(setCurrentIndex(newHistory.length - 1));
   }, [droppedItems]);
 
-  /** --------------------
-   * Undo & Redo
-   ----------------------*/
+  // Undo.
   const undo = useCallback(() => {
     if (currentIndex > 0) {
       const newIndex = currentIndex - 1;
@@ -58,6 +55,7 @@ const DragDropExample = () => {
     }
   }, [currentIndex, history]);
 
+  // Redo.
   const redo = useCallback(() => {
     if (currentIndex < history.length - 1) {
       const newIndex = currentIndex + 1;
@@ -66,9 +64,7 @@ const DragDropExample = () => {
     }
   }, [currentIndex, history]);
 
-  /** --------------------
-   * Drag logic
-   ----------------------*/
+  // Drag.
   const handleDragStart = (e, item, idx = null, fromDropped = false) => {
     e.dataTransfer.setData("application/json", JSON.stringify(item));
     e.dataTransfer.effectAllowed = fromDropped ? "move" : "copy";
@@ -161,17 +157,32 @@ const DragDropExample = () => {
 
       {/* Right: Drop zone */}
       <div className="w-1/2 bg-white shadow rounded-2xl p-4">
-        <div className="flex gap-2.5">
-          <label>Preview</label>
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              value={preview}
-              className="sr-only peer"
-              onChange={() => dispatch(setPreview(!preview))}
-            />
-            <div className="w-9 h-5 bg-gray-200 hover:bg-gray-300 peer-focus:outline-0 peer-focus:ring-transparent rounded-full peer transition-all ease-in-out duration-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 hover:peer-checked:bg-indigo-700"></div>
-          </label>
+        <div className="flex justify-between mb-4 border border-gray-200 p-3 rounded-md">
+          <div className="flex items-center gap-2.5">
+            <label>Preview</label>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                value={preview}
+                className="sr-only peer"
+                onChange={() => dispatch(setPreview(!preview))}
+              />
+              <div className="w-9 h-5 bg-gray-200 hover:bg-gray-300 peer-focus:outline-0 peer-focus:ring-transparent rounded-full peer transition-all ease-in-out duration-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 hover:peer-checked:bg-indigo-700"></div>
+            </label>
+          </div>
+          <div className="flex gap-3">
+            <label className="cursor-pointer border border-gray-400 p-2 rounded-full">
+              <ArrowUpTrayIcon className="h-5 w-5" />
+            </label>
+            <label className="cursor-pointer border border-gray-400 p-2 rounded-full">
+              <ArrowDownTrayIcon className="h-5 w-5" />
+              <input
+                type="file"
+                accept="application/json"
+                className="hidden"
+              />
+            </label>
+          </div>
         </div>
 
         {!preview && (
@@ -223,7 +234,7 @@ const DragDropExample = () => {
             ))}
           </div>
         )}
-        
+
         {console.log(droppedItems)}
 
         {preview && <FormPreview fields={droppedItems} />}
@@ -237,7 +248,7 @@ const DragDropExample = () => {
   );
 };
 
-export default DragDropExample;
+export default DragDrop;
 
 /** --------------------
  * Dropped Item Component
