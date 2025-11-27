@@ -7,6 +7,7 @@ import {
   ArrowUturnRightIcon,
   ArrowDownTrayIcon,
   ArrowUpTrayIcon,
+  InformationCircleIcon,
 } from "@heroicons/react/24/outline";
 
 import { useSelector, useDispatch } from "react-redux";
@@ -129,17 +130,75 @@ const DragDrop = () => {
     }
   };
 
-  /** --------------------
-   * Remove item
-   ----------------------*/
+  // Remove Dropped Item.
   const handleRemoveItem = (id) => {
     dispatch(setItemsDropped(droppedItems.filter((i) => i.id !== id)));
   };
 
+  const exportJSON = () => {
+
+    const blob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "form-builder-structure.json";
+    link.click();
+  };
+
+  const importJSON = (e) => {
+
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const validExtensions = ['json'];
+    const fileExtension = file.name.split('.').pop().toLowerCase();
+
+    if (!validExtensions.includes(fileExtension)) {
+      alert("Please upload a valid (.json) file ");
+      e.target.value = ""; // reset input
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+
+      console.log(event)
+
+      const allowedTypes = [ 'checkbox', 'dropdown', 'date', 'text', 'file' ];
+
+      try {
+        const json = JSON.parse(event.target.result);
+
+        if ( ! Array.isArray( json ) ) {
+          alert("Invalid JSON file");
+          return;
+        }
+
+        const isAllowed = json.every((item) => {
+          return allowedTypes.includes(item.type);
+        })
+
+        if ( ! isAllowed ) {
+          alert("Invalid JSON file");
+          return;
+        };
+
+        dispatch(setItemsDropped(json));
+      } catch (err) {
+        console.error(err)
+        alert("Invalid JSON file");
+      }
+    };
+
+    reader.readAsText(file);
+  }
+
   return (
     <div className="flex gap-8 p-8 min-h-screen bg-gray-100 text-gray-800">
       {/* Left: Available items */}
-      <div className="w-1/2 bg-white shadow rounded-2xl p-4 self-start">
+      <div className="w-1/2 bg-white shadow rounded-2xl p-4 self-start relative">
         <h2 className="text-lg font-semibold mb-4">Available Elements</h2>
 
         {availableItems.map((item) => (
@@ -153,6 +212,13 @@ const DragDrop = () => {
             {item.name}
           </div>
         ))}
+
+        {preview && (
+          <div className="flex flex-col gap-4 text-white justify-center items-center absolute top-0 left-0 w-full h-full rounded-2xl bg-gray-700/70">
+            <InformationCircleIcon className="h-10 w-10" />
+            <p className="text-white font-bold">Cannot modify form structure in preview mode</p>
+          </div>
+        )}
       </div>
 
       {/* Right: Drop zone */}
@@ -173,14 +239,15 @@ const DragDrop = () => {
           <div className="flex gap-3">
             <label className="cursor-pointer border border-gray-400 p-2 rounded-full">
               <ArrowUpTrayIcon className="h-5 w-5" />
-            </label>
-            <label className="cursor-pointer border border-gray-400 p-2 rounded-full">
-              <ArrowDownTrayIcon className="h-5 w-5" />
               <input
                 type="file"
                 accept="application/json"
+                onChange={importJSON}
                 className="hidden"
               />
+            </label>
+            <label onClick={exportJSON} className="cursor-pointer border border-gray-400 p-2 rounded-full">
+              <ArrowDownTrayIcon className="h-5 w-5" />
             </label>
           </div>
         </div>
@@ -192,8 +259,8 @@ const DragDrop = () => {
             <div className="flex gap-2">
               <button
                 onClick={undo}
-                disabled={currentIndex === 0}
-                className="p-2 bg-gray-200 rounded-lg cursor-pointer"
+                disabled={currentIndex === 1}
+                className={`p-2 rounded-lg ${currentIndex === 1 ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-gray-200 cursor-pointer'}`}
               >
                 <ArrowUturnLeftIcon className="h-5 w-5" />
               </button>
@@ -201,7 +268,7 @@ const DragDrop = () => {
               <button
                 onClick={redo}
                 disabled={currentIndex === history.length - 1}
-                className="p-2 bg-gray-200 rounded-lg cursor-pointer"
+                className={`p-2 rounded-lg ${currentIndex === history.length - 1 ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-gray-200 cursor-pointer'}`}
               >
                 <ArrowUturnRightIcon className="h-5 w-5" />
               </button>
@@ -240,9 +307,9 @@ const DragDrop = () => {
         {preview && <FormPreview fields={droppedItems} />}
 
         {/* JSON OUTPUT */}
-        <pre className="mt-6 bg-gray-900 text-white p-4 rounded-lg text-sm">
+        {/* <pre className="mt-6 bg-gray-900 text-white p-4 rounded-lg text-sm">
           {JSON.stringify(droppedItems, null, 2)}
-        </pre>
+        </pre> */}
       </div>
     </div>
   );
@@ -250,9 +317,6 @@ const DragDrop = () => {
 
 export default DragDrop;
 
-/** --------------------
- * Dropped Item Component
- ----------------------*/
 const DroppedItem = ({
   item,
   index,

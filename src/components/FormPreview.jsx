@@ -1,6 +1,11 @@
 import { useState } from "react";
+import { useSelector } from "react-redux";
 
 const FormPreview = ({ fields }) => {
+
+  const {droppedItems} = useSelector((state) => state.forms)
+
+  console.log(droppedItems.length)
 
   const [formData, setFormData] = useState({});
 
@@ -20,6 +25,12 @@ const FormPreview = ({ fields }) => {
 
     console.log("Form Submitted:", finalData);
   };
+
+  if ( droppedItems.length === 0 ) {
+    return (
+      <p>No Elements used.</p>
+    )
+  }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 m-3 p-3 border border-gray-100 rounded-md">

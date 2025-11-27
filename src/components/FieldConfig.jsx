@@ -30,15 +30,16 @@ const FieldConfig = ({ item }) => {
       {/* Required */}
       <div className="flex items-center gap-2">
         <input
+          id={item.id}
           type="checkbox"
           checked={item.required}
           onChange={(e) => updateField("required", e.target.checked)}
         />
-        <label>Required</label>
+        <label htmlFor={item.id}>Required</label>
       </div>
 
       {/* Placeholder */}
-      {["text", "date", "file"].includes(item.type) && (
+      {["text"].includes(item.type) && (
         <div>
           <label className="text-sm font-medium">Placeholder</label>
           <input
