@@ -37,6 +37,14 @@ const DragDrop = () => {
     preview,
   } = useSelector((state) => state.forms);
 
+  // Get Saved Form Data.
+  useEffect(() => {
+    let storedData = localStorage.getItem('formBuilderData');
+    if ( ! storedData ) return;
+    storedData = JSON.parse(storedData)
+    dispatch(setItemsDropped(storedData));
+  }, []);
+
   // Undo Redo History.
   useEffect(() => {
     if (history[currentIndex] === droppedItems) return;
@@ -195,6 +203,12 @@ const DragDrop = () => {
     reader.readAsText(file);
   }
 
+  const saveForm = () => {
+    const convertedDroppedItems = JSON.stringify(droppedItems);
+    localStorage.setItem('formBuilderData', convertedDroppedItems);
+    alert('Form Saved');
+  }
+
   return (
     <div className="flex gap-8 p-8 min-h-screen bg-gray-100 text-gray-800">
       {/* Left: Available items */}
@@ -237,6 +251,7 @@ const DragDrop = () => {
             </label>
           </div>
           <div className="flex gap-3">
+            {droppedItems.length > 0 && <button onClick={saveForm} className="p-2 bg-green-500 text-white rounded-md cursor-pointer">Save</button>}
             <label className="cursor-pointer border border-gray-400 p-2 rounded-full">
               <ArrowUpTrayIcon className="h-5 w-5" />
               <input
