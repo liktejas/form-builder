@@ -14,6 +14,7 @@ const initialState = {
     draggingIndex: null,
     draggingFromDropped: false,
     preview: false,
+    isSaved: false,
 };
 
 const formSlice = createSlice({
@@ -37,9 +38,12 @@ const formSlice = createSlice({
         },
         setPreview: (state, action) => {
             state.preview = action.payload;
+        },
+        setSaved: (state, action) => {
+            state.isSaved = action.payload;
         }
     },
 });
 
 export default formSlice.reducer;
-export const { setItemsDropped, setHistory, setCurrentIndex, setDraggingIndex, setDraggingFromDropped, setPreview } = formSlice.actions;
+export const { setItemsDropped, setHistory, setCurrentIndex, setDraggingIndex, setDraggingFromDropped, setPreview, setSaved } = formSlice.actions;

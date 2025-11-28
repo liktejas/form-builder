@@ -18,6 +18,7 @@ import {
   setDraggingIndex,
   setDraggingFromDropped,
   setPreview,
+  setSaved
 } from "./features/forms";
 
 import FieldConfig from "./components/FieldConfig";
@@ -35,13 +36,15 @@ const DragDrop = () => {
     draggingIndex,
     draggingFromDropped,
     preview,
+    isSaved,
   } = useSelector((state) => state.forms);
 
   // Get Saved Form Data.
   useEffect(() => {
     let storedData = localStorage.getItem('formBuilderData');
     if ( ! storedData ) return;
-    storedData = JSON.parse(storedData)
+    storedData = JSON.parse(storedData);
+    dispatch(setSaved(true));
     dispatch(setItemsDropped(storedData));
   }, []);
 
@@ -206,7 +209,15 @@ const DragDrop = () => {
   const saveForm = () => {
     const convertedDroppedItems = JSON.stringify(droppedItems);
     localStorage.setItem('formBuilderData', convertedDroppedItems);
+    dispatch( setSaved( true ) );
     alert('Form Saved');
+  }
+
+  const deleteForm = () => {
+    localStorage.removeItem('formBuilderData');
+    dispatch( setItemsDropped([]) );
+    dispatch( setSaved( false ) );
+    alert('Form Deleted');
   }
 
   return (
@@ -252,6 +263,7 @@ const DragDrop = () => {
           </div>
           <div className="flex gap-3">
             {droppedItems.length > 0 && <button onClick={saveForm} className="p-2 bg-green-500 text-white rounded-md cursor-pointer">Save</button>}
+            {isSaved && <button onClick={deleteForm} className="p-2 bg-red-500 text-white rounded-md cursor-pointer">Delete</button>}
             <label className="cursor-pointer border border-gray-400 p-2 rounded-full">
               <ArrowUpTrayIcon className="h-5 w-5" />
               <input
