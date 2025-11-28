@@ -144,7 +144,7 @@ const DragDrop = () => {
   };
 
   const exportJSON = () => {
-
+    const dataStr = JSON.stringify(droppedItems, null, 2);
     const blob = new Blob([dataStr], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
