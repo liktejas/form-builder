@@ -175,8 +175,6 @@ const DragDrop = () => {
 
     reader.onload = (event) => {
 
-      console.log(event)
-
       const allowedTypes = [ 'checkbox', 'dropdown', 'date', 'text', 'file' ];
 
       try {
@@ -328,8 +326,6 @@ const DragDrop = () => {
             ))}
           </div>
         )}
-
-        {console.log(droppedItems)}
 
         {preview && <FormPreview fields={droppedItems} />}
 

@@ -3,9 +3,7 @@ import { useSelector } from "react-redux";
 
 const FormPreview = ({ fields }) => {
 
-  const {droppedItems} = useSelector((state) => state.forms)
-
-  console.log(droppedItems.length)
+  const {droppedItems} = useSelector((state) => state.forms);
 
   const [formData, setFormData] = useState({});
 
@@ -22,8 +20,6 @@ const FormPreview = ({ fields }) => {
       ...formData,
       ...checkboxData,
     };
-
-    console.log("Form Submitted:", finalData);
   };
 
   if ( droppedItems.length === 0 ) {
@@ -98,7 +94,6 @@ const FormPreview = ({ fields }) => {
                           value={opt.value}
                           className="w-4 h-4 border rounded-xs"
                           onChange={(e) => {
-                            console.log(e);
                             const value = e.target.value;
                             const updatedValues = e.target.checked
                               ? [...checkedValues, value]

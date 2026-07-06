@@ -17,7 +17,6 @@ const FieldConfig = ({ item }) => {
   return (
     <div className="space-y-3">
       {/* Label */}
-      {console.log(item)}
       <div>
         <label className="text-sm font-medium">Label</label>
         <input
